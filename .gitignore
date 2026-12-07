@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets
+.env
+
+# Local index and data
+.paperpilot/
+data/papers/*
+!data/papers/.gitkeep
+!data/papers/README.md
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
