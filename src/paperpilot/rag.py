@@ -89,6 +89,10 @@ def format_context(docs: list[Document]) -> str:
     return "\n\n".join(blocks)
 
 
+def _shorten(text: str, limit: int = 300) -> str:
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "..."
+
+
 def extract_citations(text: str, max_id: int) -> list[int]:
     found = {int(n) for n in re.findall(r"\[(\d+)\]", text)}
     return sorted(n for n in found if 1 <= n <= max_id)
@@ -155,14 +159,14 @@ class PaperPilot:
                 source=str(doc.metadata.get("source")),
                 page=doc.metadata.get("page"),
                 score=round(float(score), 4),
-                snippet=doc.page_content[:300],
+                snippet=_shorten(doc.page_content),
             )
             for i, (doc, score) in enumerate(hits, start=1)
         ]
 
         if self.llm is None:
             lines = ["No LLM configured, so here are the most relevant passages:"]
-            lines += [f"[{s.id}] ({s.label}) {s.snippet}..." for s in sources]
+            lines += [f"[{s.id}] ({s.label}) {s.snippet}" for s in sources]
             return Answer(question, "\n\n".join(lines), sources, [s.id for s in sources], mode="extractive")
 
         messages = PROMPT.format_messages(context=format_context(docs), question=question)
